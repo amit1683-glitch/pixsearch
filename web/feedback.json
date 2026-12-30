@@ -1,0 +1,28 @@
+{
+  "votes": {
+    "E:\\Organized Media\\2010\\07 - July\\honey\\DSCN1157.JPG": {
+      "path": "2010/07 - July/honey/DSCN1157.JPG",
+      "fullPath": "E:\\Organized Media\\2010\\07 - July\\honey\\DSCN1157.JPG",
+      "tags": [
+        "shower curtain",
+        "abacus",
+        "sock"
+      ],
+      "tagScores": {},
+      "vote": -1,
+      "updatedAt": "2026-12-30T12:06:49.299680+00:00"
+    },
+    "E:\\Organized Media\\2010\\07 - July\\honey\\Photo0619.jpg": {
+      "path": "2010/07 - July/honey/Photo0619.jpg",
+      "fullPath": "E:\\Organized Media\\2010\\07 - July\\honey\\Photo0619.jpg",
+      "tags": [
+        "coil",
+        "traffic light",
+        "abacus"
+      ],
+      "tagScores": {},
+      "vote": -1,
+      "updatedAt": "2026-12-30T12:06:56.223038+00:00"
+    }
+  }
+}

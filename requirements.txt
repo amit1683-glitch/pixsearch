@@ -1,0 +1,10 @@
+# Pin versions with prebuilt wheels for Windows AMD64
+# Compatible with Python 3.10+ (not 3.14 due to limited wheel availability)
+# First install CPU PyTorch and torchvision from the PyTorch index, then run:
+# pip install --only-binary :all: -r requirements.txt
+Pillow>=10.0.0
+piexif>=1.1.3
+numpy>=1.24.0
+open_clip_torch>=2.24.0
+# torch and torchvision are installed separately via the PyTorch index:
+# pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision

@@ -1,0 +1,513 @@
+﻿<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Image Search - PixSearch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: #ffffff;
+      color: #202124;
+    }
+
+    /* Header */
+    .header {
+      background: #ffffff;
+      padding: 16px 20px;
+      border-bottom: 1px solid #dadce0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 500;
+      color: #4285f4;
+    }
+
+    /* Main search area */
+    .main-layout {
+      width: 100%;
+      height: calc(100vh - 63px);
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: minmax(220px, var(--sidebar-width, 25%)) 12px minmax(0, 1fr);
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      overflow-y: auto;
+    }
+
+    .panel-resizer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: col-resize;
+      touch-action: none;
+      outline: none;
+    }
+
+    .panel-resizer span {
+      width: 4px;
+      height: 48px;
+      border-radius: 4px;
+      background: #dadce0;
+      transition: background 0.15s;
+    }
+
+    .panel-resizer:hover span,
+    .panel-resizer:focus-visible span {
+      background: #4285f4;
+    }
+
+    .search-container {
+      margin: 0;
+      padding: 0;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    #q {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 16px;
+      border: 1px solid #dadce0;
+      border-radius: 24px;
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+
+    #q:hover {
+      box-shadow: 0 1px 6px rgba(32, 33, 36, 0.08);
+      border-color: #dadce0;
+    }
+
+    #q:focus {
+      box-shadow: 0 1px 6px rgba(32, 33, 36, 0.28);
+      border-color: #dadce0;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+    }
+
+    button {
+      padding: 10px 24px;
+      background: #f8f9fa;
+      color: #3c4043;
+      border: 1px solid #f8f9fa;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.1s;
+    }
+
+    button:hover {
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+      background: #f8f9fa;
+      border: 1px solid #dadce0;
+      color: #202124;
+    }
+
+    button:active {
+      border: 1px solid #4285f4;
+      color: #1a73e8;
+    }
+
+    /* Tags section */
+    .tags-section {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 30px 0 0;
+      padding: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #5f6368;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #tags {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      overflow-y: auto;
+    }
+
+    #tags button {
+      background: white;
+      color: #1967d2;
+      border: 1px solid #dadce0;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    #tags button:hover {
+      background: #e8f0fe;
+      border-color: #1967d2;
+      box-shadow: 0 1px 3px rgba(25, 103, 210, 0.2);
+    }
+
+    .custom-tags-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #dadce0;
+    }
+
+    .custom-tag-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-tag-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 10px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+    }
+
+    .custom-tag-form button {
+      padding: 8px 12px;
+    }
+
+    #custom-tags-list,
+    #custom-tag-status {
+      margin: 8px 0 0;
+      color: #5f6368;
+      font-size: 12px;
+    }
+
+    /* Results grid */
+    .results-container {
+      min-width: 0;
+      margin: 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      overflow-y: auto;
+    }
+
+    .results-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #5f6368;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border-radius: 8px;
+      overflow: hidden;
+      background: white;
+      border: 1px solid #dadce0;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      background: #f0f0f0;
+      display: block;
+    }
+
+    .image-container {
+      position: relative;
+    }
+
+    .feedback-controls {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .feedback-button {
+      padding: 4px 7px;
+      border: 1px solid #dadce0;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .feedback-button.selected {
+      border-color: #4285f4;
+      background: #e8f0fe;
+    }
+
+    .feedback-button svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .feedback-status,
+    .correction-status {
+      color: #5f6368;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 8px 8px;
+      align-items: center;
+    }
+
+    .card-actions button {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .tag-editor {
+      flex: 1 1 100%;
+      min-width: 0;
+      padding: 6px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+    }
+
+    .card-tags {
+      padding: 8px;
+      background: #f8f9fa;
+      min-height: 40px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e8f0fe;
+      color: #1967d2;
+      padding: 2px 8px;
+      margin: 2px 2px;
+      border-radius: 3px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status messages */
+    .status-message {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5f6368;
+      font-size: 14px;
+    }
+
+    .no-results {
+      background: #f8f9fa;
+      padding: 30px;
+      text-align: center;
+      border-radius: 8px;
+      color: #5f6368;
+    }
+
+    /* Scrollbar styling */
+    #tags::-webkit-scrollbar,
+    #results::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #tags::-webkit-scrollbar-track,
+    #results::-webkit-scrollbar-track {
+      background: #f1f3f4;
+    }
+
+    #tags::-webkit-scrollbar-thumb,
+    #results::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 4px;
+    }
+
+    #tags::-webkit-scrollbar-thumb:hover,
+    #results::-webkit-scrollbar-thumb:hover {
+      background: #bdc1c6;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+
+      .panel-resizer {
+        display: none;
+      }
+
+      #q {
+        width: 100%;
+      }
+
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+      }
+
+      .search-box {
+        flex-direction: column;
+      }
+
+      .button-group {
+        width: 100%;
+      }
+
+      .button-group button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">🖼️ PixSearch</div>
+  </div>
+
+  <div class="main-layout">
+    <aside class="sidebar">
+      <!-- Search area -->
+      <div class="search-container">
+        <div class="search-box">
+          <input id="q" type="text" placeholder="Search images by tags (dog, car, beach...)" spellcheck="false" />
+          <div class="button-group">
+            <button id="clear">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available tags -->
+      <div class="tags-section">
+        <div class="section-title">📌 Available Tags</div>
+        <div id="tags"></div>
+      </div>
+
+      <section class="custom-tags-section">
+        <div class="section-title">Add Model Tags</div>
+        <form id="custom-tag-form" class="custom-tag-form">
+          <input id="custom-tag-input" type="text" maxlength="80" placeholder="e.g. skateboard" aria-label="New model tag" />
+          <button type="submit">Add</button>
+        </form>
+        <div id="custom-tags-list"></div>
+        <div id="custom-tag-status" role="status">Added tags are used in the next scan.</div>
+      </section>
+    </aside>
+
+    <div id="panel-resizer" class="panel-resizer" role="separator" aria-orientation="vertical" aria-label="Resize panels" aria-valuemin="220" aria-valuenow="0" tabindex="0"><span></span></div>
+
+    <!-- Results -->
+    <main class="results-container">
+      <div class="results-title">🖼️ Results</div>
+      <div id="results" class="grid"></div>
+    </main>
+  </div>
+
+  <script src="search.js?v=5"></script>
+  <script>
+    const panelLayout = document.querySelector('.main-layout');
+    const panelResizer = document.getElementById('panel-resizer');
+    const minSidebarWidth = 220;
+    const minResultsWidth = 300;
+    const resizerWidth = 12;
+    let resizingPanels = false;
+
+    function setSidebarWidth(clientX) {
+      const bounds = panelLayout.getBoundingClientRect();
+      const styles = getComputedStyle(panelLayout);
+      const leftPadding = parseFloat(styles.paddingLeft);
+      const contentWidth = bounds.width - leftPadding - parseFloat(styles.paddingRight);
+      const maxSidebarWidth = contentWidth - minResultsWidth - resizerWidth;
+      const width = Math.max(minSidebarWidth, Math.min(clientX - bounds.left - leftPadding, maxSidebarWidth));
+      panelLayout.style.setProperty('--sidebar-width', `${width}px`);
+      panelResizer.setAttribute('aria-valuenow', Math.round(width));
+    }
+
+    panelResizer.addEventListener('pointerdown', event => {
+      if (window.matchMedia('(max-width: 768px)').matches) return;
+      event.preventDefault();
+      resizingPanels = true;
+      panelResizer.setPointerCapture(event.pointerId);
+    });
+
+    panelResizer.addEventListener('pointermove', event => {
+      if (resizingPanels) setSidebarWidth(event.clientX);
+    });
+
+    function stopResizing() {
+      resizingPanels = false;
+    }
+
+    panelResizer.addEventListener('pointerup', stopResizing);
+    panelResizer.addEventListener('pointercancel', stopResizing);
+    panelResizer.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const sidebar = document.querySelector('.sidebar').getBoundingClientRect();
+      setSidebarWidth(sidebar.right + (event.key === 'ArrowRight' ? 20 : -20));
+    });
+  </script>
+</body>
+
+</html>
