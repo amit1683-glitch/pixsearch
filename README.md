@@ -97,13 +97,12 @@ git clone https://github.com/amit1683-glitch/pixsearch.git
 cd pixsearch
 ```
 
-Copy the generated `web/tags.json` to the project's `web` folder on the phone. Copy the image library to the phone while preserving the same directory structure used when it was scanned, then point the server at that library and start it:
+Copy the generated `web/tags.json` to the project's `web` folder on the phone. Copy the image library to `/storage/28EC2673EC263C06/Organized Media` while preserving the same directory structure used when it was scanned, then start the server:
 
 ```bash
-export PIXSEARCH_IMAGE_ROOT="$HOME/storage/shared/Pictures/PixSearch"
 python web/server.py
 ```
 
-Open `http://localhost:8000/` in the Android browser. Set `PIXSEARCH_PORT` to use a different port. `PIXSEARCH_HOST` defaults to `127.0.0.1`, keeping the server accessible only from the phone itself. The existing `fullPath` entries in `tags.json` are matched to their relative `path` values, so the image root can differ from the original computer's path.
+On Android, the server uses `/storage/28EC2673EC263C06/Organized Media` as its default image root. Set `PIXSEARCH_IMAGE_ROOT` only if your image library is elsewhere. Open `http://localhost:8000/` in the Android browser. Set `PIXSEARCH_PORT` to use a different port. `PIXSEARCH_HOST` defaults to `127.0.0.1`, keeping the server accessible only from the phone itself. The existing `fullPath` entries in `tags.json` are matched to their relative `path` values, so the image root can differ from the original computer's path.
 
 Image scanning is a separate step and uses PyTorch/torchvision, which are not generally available as standard Termux packages. Scan on a supported desktop and transfer `tags.json` and the matching image folders to the phone.

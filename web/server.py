@@ -16,6 +16,7 @@ TAGS_FILE = WEB_ROOT / 'tags.json'
 FEEDBACK_FILE = WEB_ROOT / 'feedback.json'
 CORRECTIONS_FILE = WEB_ROOT / 'tag_corrections.json'
 CUSTOM_TAGS_FILE = WEB_ROOT / 'custom_tags.json'
+DEFAULT_ANDROID_IMAGE_ROOT = '/storage/28EC2673EC263C06/Organized Media'
 
 
 def read_json(path, fallback):
@@ -106,6 +107,8 @@ class ImageProxyHandler(SimpleHTTPRequestHandler):
                 try:
                     img_path = urllib.parse.unquote(img_path_param)
                     image_root = os.environ.get('PIXSEARCH_IMAGE_ROOT')
+                    if image_root is None and os.environ.get('ANDROID_ROOT'):
+                        image_root = DEFAULT_ANDROID_IMAGE_ROOT
                     if image_root:
                         index = read_json(TAGS_FILE, {})
                         images = index if isinstance(index, list) else index.get('images', [])
@@ -123,7 +126,6 @@ class ImageProxyHandler(SimpleHTTPRequestHandler):
                             return
                     else:
                         img_file = Path(img_path)
-                    img_file = Path(img_path)
 
                     print(f"[IMG] Requesting: {img_file.name}")
 
