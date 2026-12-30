@@ -4,6 +4,8 @@ Installation on Windows
 
 **Important: Python 3.14 has very limited wheel availability. Use Python 3.10 or 3.11 for best results.**
 
+### Run the search server in Android Termux
+
 ### Option 1: Using Conda (Recommended)
 
 Conda provides prebuilt wheels for all dependencies and is the easiest path on Windows:
@@ -84,3 +86,24 @@ Notes
 - The script uses MobileNetV2 (ImageNet); tags are ImageNet labels (e.g. `dog`, `car`, `beach` when available).
 - The script will try to embed tags in EXIF (JPEG) or PNG text chunk when possible. Sidecar `.tags.json` files are always written and are the canonical source for the UI.
 - For large collections or production use, replace MobileNetV2 with an object-detection or specialized classifier and consider a proper database or search index.
+
+The lightweight web server can run in Termux without installing the image-scanning dependencies. Install Python and Git in Termux, grant shared-storage access, and clone the project:
+
+```bash
+pkg update
+pkg install python git
+termux-setup-storage
+git clone https://github.com/amit1683-glitch/pixsearch.git
+cd pixsearch
+```
+
+Copy the generated `web/tags.json` to the project's `web` folder on the phone. Copy the image library to the phone while preserving the same directory structure used when it was scanned, then point the server at that library and start it:
+
+```bash
+export PIXSEARCH_IMAGE_ROOT="$HOME/storage/shared/Pictures/PixSearch"
+python web/server.py
+```
+
+Open `http://localhost:8000/` in the Android browser. Set `PIXSEARCH_PORT` to use a different port. `PIXSEARCH_HOST` defaults to `127.0.0.1`, keeping the server accessible only from the phone itself. The existing `fullPath` entries in `tags.json` are matched to their relative `path` values, so the image root can differ from the original computer's path.
+
+Image scanning is a separate step and uses PyTorch/torchvision, which are not generally available as standard Termux packages. Scan on a supported desktop and transfer `tags.json` and the matching image folders to the phone.

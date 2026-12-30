@@ -104,8 +104,25 @@ class ImageProxyHandler(SimpleHTTPRequestHandler):
 
             if img_path_param:
                 try:
-                    # Decode URL-encoded path
                     img_path = urllib.parse.unquote(img_path_param)
+                    image_root = os.environ.get('PIXSEARCH_IMAGE_ROOT')
+                    if image_root:
+                        index = read_json(TAGS_FILE, {})
+                        images = index if isinstance(index, list) else index.get('images', [])
+                        image = next(
+                            (item for item in images if item.get('fullPath') == img_path),
+                            None
+                        )
+                        relative_path = image.get('path', img_path) if image else img_path
+                        image_root = Path(image_root).expanduser().resolve()
+                        img_file = (image_root / relative_path.replace('\\', '/')).resolve()
+                        try:
+                            img_file.relative_to(image_root)
+                        except ValueError:
+                            self.send_error(403, 'Image path is outside the configured image folder')
+                            return
+                    else:
+                        img_file = Path(img_path)
                     img_file = Path(img_path)
 
                     print(f"[IMG] Requesting: {img_file.name}")
@@ -276,7 +293,8 @@ class ImageProxyHandler(SimpleHTTPRequestHandler):
             print(f"[{self.client_address[0]}] {format % args}")
 
 if __name__ == '__main__':
-    PORT = 8000
+    HOST = os.environ.get('PIXSEARCH_HOST', '127.0.0.1')
+    PORT = int(os.environ.get('PIXSEARCH_PORT', '8000'))
 
     print(f"?? PixSearch Server")
     print(f"?? Web root: {WEB_ROOT}")
@@ -284,7 +302,7 @@ if __name__ == '__main__':
     print(f"???  Image proxy: /img?path=<url-encoded-path>")
     print()
 
-    server = HTTPServer(('127.0.0.1', PORT), ImageProxyHandler)
+    server = HTTPServer((HOST, PORT), ImageProxyHandler)
     start_tailscale_serve(PORT)
     print(f"? Listening on port {PORT}")
     print("Press Ctrl+C to stop\n")
