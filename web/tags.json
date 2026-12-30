@@ -23203,19 +23203,9 @@
       "path": "2006/02 - February/didi shaadi/chhavi 209.jpg",
       "fullPath": "E:\\Organized Media\\2006\\02 - February\\didi shaadi\\chhavi 209.jpg",
       "tags": [
-        "maraca",
-        "person",
-        "abacus",
-        "ashcan",
-        "marimba"
+        "person"
       ],
-      "tagScores": {
-        "maraca": 0.2562,
-        "person": 0.2454,
-        "abacus": 0.2421,
-        "ashcan": 0.242,
-        "marimba": 0.242
-      }
+      "tagScores": {}
     },
     {
       "path": "2006/02 - February/didi shaadi/chhavi 210.jpg",

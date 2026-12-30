@@ -23,6 +23,26 @@
       "tagScores": {},
       "vote": -1,
       "updatedAt": "2026-12-30T12:06:56.223038+00:00"
+    },
+    "E:\\Organized Media\\2006\\02 - February\\didi shaadi\\chhavi 209.jpg": {
+      "path": "2006/02 - February/didi shaadi/chhavi 209.jpg",
+      "fullPath": "E:\\Organized Media\\2006\\02 - February\\didi shaadi\\chhavi 209.jpg",
+      "tags": [
+        "maraca",
+        "person",
+        "abacus",
+        "ashcan",
+        "marimba"
+      ],
+      "tagScores": {
+        "maraca": 0.2562,
+        "person": 0.2454,
+        "abacus": 0.2421,
+        "ashcan": 0.242,
+        "marimba": 0.242
+      },
+      "vote": -1,
+      "updatedAt": "2026-12-30T17:27:00.351356+00:00"
     }
   }
 }

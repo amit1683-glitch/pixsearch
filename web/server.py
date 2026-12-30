@@ -3,6 +3,8 @@
 import os
 import sys
 import json
+import shutil
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from http.server import HTTPServer, SimpleHTTPRequestHandler
@@ -27,6 +29,57 @@ def write_json(path, data):
     temporary = path.with_suffix(path.suffix + '.tmp')
     temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
     temporary.replace(path)
+
+
+def find_tailscale_cli():
+    tailscale = shutil.which('tailscale')
+    if not tailscale:
+        installed_cli = Path(os.environ.get('ProgramFiles', r'C:\Program Files')) / 'Tailscale' / 'tailscale.exe'
+        if installed_cli.is_file():
+            tailscale = str(installed_cli)
+    return tailscale
+
+
+def start_tailscale_serve(port):
+    tailscale = find_tailscale_cli()
+    if not tailscale:
+        print('Tailscale CLI not found; skipping Tailscale Serve setup.')
+        return
+    try:
+        result = subprocess.run(
+            [tailscale, 'serve', '--bg', f'http://127.0.0.1:{port}'],
+            capture_output=True,
+            text=True,
+            timeout=20
+        )
+        output = (result.stdout or result.stderr).strip()
+        if result.returncode == 0:
+            print(output or 'Tailscale Serve is configured.')
+        else:
+            print(f'Tailscale Serve setup failed: {output or result.returncode}')
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f'Tailscale Serve setup failed: {error}')
+
+
+def reset_tailscale_serve():
+    tailscale = find_tailscale_cli()
+    if not tailscale:
+        return
+    try:
+        result = subprocess.run(
+            [tailscale, 'serve', 'reset'],
+            capture_output=True,
+            text=True,
+            timeout=20
+        )
+        output = (result.stdout or result.stderr).strip()
+        if result.returncode == 0:
+            print(output or 'Tailscale Serve has been reset.')
+        else:
+            print(f'Tailscale Serve reset failed: {output or result.returncode}')
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f'Tailscale Serve reset failed: {error}')
+
 
 class ImageProxyHandler(SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -232,6 +285,7 @@ if __name__ == '__main__':
     print()
 
     server = HTTPServer(('127.0.0.1', PORT), ImageProxyHandler)
+    start_tailscale_serve(PORT)
     print(f"? Listening on port {PORT}")
     print("Press Ctrl+C to stop\n")
 
@@ -239,3 +293,6 @@ if __name__ == '__main__':
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n?? Server stopped")
+    finally:
+        server.server_close()
+        reset_tailscale_serve()
